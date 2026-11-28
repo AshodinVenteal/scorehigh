@@ -21,7 +21,7 @@ uv run scorehigh --host 127.0.0.1 --port 8765
 
 Open `http://127.0.0.1:8765`. The older `matchplay-score` command remains available.
 
-Configure tournament IDs, names, and Match Play links in `src/matchplay_score/web.py`. Machine eras and multipliers live in `src/matchplay_score/tournament.py`. The configured test event is tournament `281672`. Alternatively, you could attach this to your already built back-end. Ideally you're using the python scripts in general so you're not rewriting the wheel here.
+Configure tournament IDs, names, and Match Play links in `src/matchplay_score/web.py`. Machine eras and multipliers live in `src/matchplay_score/tournament.py`. The Pages publisher exports only the tournaments listed in `TOURNAMENT_INFO`. Alternatively, you could attach this to your already built back-end. Ideally you're using the python scripts in general so you're not rewriting the wheel here.
 
 ## Standings and event display
 

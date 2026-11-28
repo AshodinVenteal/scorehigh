@@ -39,12 +39,12 @@ def valid():
 
 def test_standings_show_full_scores_and_player_navigation(client, valid):
     with patch.object(web, "best_cards", return_value=[valid]):
-        response = client.get("/ranking/281672")
+        response = client.get("/ranking/282316")
     html = response.get_data(as_text=True)
     assert response.status_code == 200
     assert "99,460,000" in html
     assert "56,950,000" in html
-    assert "/player/281672/Elia%20Lake" in html
+    assert "/player/282316/Elia%20Lake" in html
     assert 'name="viewport"' in html
     assert 'http-equiv="refresh"' not in html
 
@@ -57,7 +57,7 @@ def test_invalid_higher_card_does_not_become_personal_best(client, valid):
         patch.object(web, "player_cards", return_value=[invalid, valid]),
         patch.object(web, "best_cards", return_value=[valid]),
     ):
-        response = client.get("/player/281672/Elia%20Lake")
+        response = client.get("/player/282316/Elia%20Lake")
     html = response.get_data(as_text=True)
     assert response.status_code == 200
     assert "Best valid card</span><strong>99,460,000" in html
@@ -70,21 +70,21 @@ def test_legacy_player_links_and_missing_player(client, valid):
         patch.object(web, "player_cards", side_effect=[[], [valid]]),
         patch.object(web, "best_cards", return_value=[valid]),
     ):
-        assert client.get("/player/281672/Elia_Lake").status_code == 200
+        assert client.get("/player/282316/Elia_Lake").status_code == 200
     with patch.object(web, "player_cards", return_value=[]):
-        assert client.get("/player/281672/Nobody").status_code == 404
+        assert client.get("/player/282316/Nobody").status_code == 404
 
 
 def test_empty_standings(client):
     with patch.object(web, "best_cards", return_value=[]):
-        response = client.get("/ranking/281672")
+        response = client.get("/ranking/282316")
     assert response.status_code == 200
     assert "No valid cards recorded yet." in response.get_data(as_text=True)
 
 
 def test_upstream_outage_is_clear_and_retryable(client):
     with patch.object(web, "best_cards", side_effect=requests.Timeout):
-        response = client.get("/ranking/281672")
+        response = client.get("/ranking/282316")
     assert response.status_code == 503
     assert "couldn&#39;t reach Match Play" in response.get_data(as_text=True)
 
@@ -97,7 +97,7 @@ def test_machine_catalog_uses_tournament_arenas(client):
         "players": [],
     }
     with patch.object(web, "get_tournament_data_cached", return_value=data):
-        response = client.get("/machines/281672")
+        response = client.get("/machines/282316")
     html = response.get_data(as_text=True)
     assert response.status_code == 200
     assert "Stars" in html and "× 500" in html
@@ -107,7 +107,7 @@ def test_machine_catalog_uses_tournament_arenas(client):
 def test_names_are_escaped_and_assets_are_served(client):
     card = make_card("<script>alert(1)</script>", [])
     with patch.object(web, "best_cards", return_value=[card]):
-        html = client.get("/ranking/281672").get_data(as_text=True)
+        html = client.get("/ranking/282316").get_data(as_text=True)
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert "<script>alert(1)</script>" not in html
     assert client.get("/static/scorehigh.css").status_code == 200
@@ -115,7 +115,7 @@ def test_names_are_escaped_and_assets_are_served(client):
 
 
 def test_how_it_works_has_its_own_page_and_correct_examples(client):
-    html = client.get("/how-it-works/281672").get_data(as_text=True)
+    html = client.get("/how-it-works/282316").get_data(as_text=True)
     assert "<h2>How it works</h2>" in html
     assert "140,000,000" in html
     assert "429,000,000" in html
@@ -123,7 +123,7 @@ def test_how_it_works_has_its_own_page_and_correct_examples(client):
     assert "594,000,000" in html
     import re
 
-    assert re.search(r'aria-current="page"\s+href="/how-it-works/281672"', html)
+    assert re.search(r'aria-current="page"\s+href="/how-it-works/282316"', html)
     assert 'href="#format"' not in html
 
 
@@ -138,10 +138,10 @@ def test_tournament_icons_are_distinct_and_repeatable(client, monkeypatch):
 
 
 def test_matchplay_link_available_on_desk_and_inside_tournament(client):
-    target = web.tournament_matchplay_urls()[281672]
+    target = web.tournament_matchplay_urls()[282316]
     for path, link_class in [
         ("/", "matchplay-button"),
-        ("/how-it-works/281672", "matchplay-tab"),
+        ("/how-it-works/282316", "matchplay-tab"),
     ]:
         html = client.get(path).get_data(as_text=True)
         assert f'class="{link_class}" href="{target}"' in html
@@ -162,11 +162,11 @@ def test_home_does_not_fetch_scores_until_ticker_is_enabled(client, monkeypatch)
 
 
 def test_ticker_uses_existing_card_totals(client, monkeypatch, valid):
-    monkeypatch.setattr(web, "TOURNAMENT_INFO", {281672: "Test Tournament"})
+    monkeypatch.setattr(web, "TOURNAMENT_INFO", {282316: "Score High for Trans Lives"})
     monkeypatch.setattr(web, "best_cards", lambda tid: [valid])
     html = client.get("/ticker/").text
     assert "#1 Elia Lake" in html and "99,460,000 points" in html
-    assert 'href="/ranking/281672"' in html
+    assert 'href="/ranking/282316"' in html
 
 
 def test_ticker_failure_does_not_hide_tournaments(client, monkeypatch):
@@ -193,4 +193,5 @@ def test_unknown_tournament_does_not_call_matchplay(client, monkeypatch):
         raise AssertionError("Unknown event reached API")
 
     monkeypatch.setattr(web, "best_cards", unexpected)
+    assert client.get("/ranking/281672").status_code == 404
     assert client.get("/ranking/99999999").status_code == 404
